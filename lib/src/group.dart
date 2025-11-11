@@ -1,6 +1,6 @@
 part of 'shelfy.dart';
 
-abstract class Group {
+abstract class Group extends Injectable {
   final shelf_router.Router _router = shelf_router.Router(
     notFoundHandler: (request) {
       return shelf.Response(
@@ -10,6 +10,7 @@ abstract class Group {
       );
     },
   );
+
   final Set<shelf.Middleware> _middlewares = {};
 
   /// Add route to router
@@ -129,8 +130,22 @@ abstract class Group {
       } else {
         _router.mount(object.path, object._router.call);
       }
+      setInstance(object);
+      _merge(object);
+      object._update(this);
     } else if (object is WebSocket) {
       _router.mount(object.path, object());
+      setInstance(object);
+      _merge(object);
+      object._update(this);
+    } else if (object is Service) {
+      setInstance(object);
+      _merge(object);
+      object._update(this);
+    } else if (object is Repository) {
+      setInstance(object);
+      _merge(object);
+      object._update(this);
     } else if (object is shelf.Middleware) {
       _middlewares.add(object);
     }

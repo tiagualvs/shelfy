@@ -16,6 +16,9 @@ import 'package:web_socket_channel/web_socket_channel.dart' as ws;
 part 'controller.dart';
 part 'exception_handler.dart';
 part 'group.dart';
+part 'injectable.dart';
+part 'repository.dart';
+part 'service.dart';
 part 'websocket.dart';
 
 class Shelfy extends Group {
