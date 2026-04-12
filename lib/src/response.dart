@@ -1,5 +1,123 @@
 part of 'shelfy.dart';
 
+class Response extends shelf.Response {
+  Response._(
+    super.statusCode, {
+    super.body,
+    super.headers,
+    super.context,
+    super.encoding,
+  });
+
+  factory Response(
+    int statusCode, {
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+    Encoding? encoding,
+  }) {
+    return Response._(
+      statusCode,
+      body: body,
+      headers: {
+        'x-powered-by': 'Shelfy',
+        ...?headers,
+      },
+      context: context,
+      encoding: encoding,
+    );
+  }
+
+  factory Response.ok({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(
+      200,
+      body: body,
+      headers: headers,
+      context: context,
+    );
+  }
+
+  factory Response.created({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(
+      201,
+      body: body,
+      headers: headers,
+      context: context,
+    );
+  }
+
+  factory Response.noContent({
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(204, headers: headers, context: context);
+  }
+
+  factory Response.badRequest({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(400, body: body, headers: headers, context: context);
+  }
+
+  factory Response.unauthorized({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(401, body: body, headers: headers, context: context);
+  }
+
+  factory Response.forbidden({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(403, body: body, headers: headers, context: context);
+  }
+
+  factory Response.notFound({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(404, body: body, headers: headers, context: context);
+  }
+
+  factory Response.conflict({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(409, body: body, headers: headers, context: context);
+  }
+
+  factory Response.internalServerError({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(500, body: body, headers: headers, context: context);
+  }
+
+  factory Response.notImplemented({
+    Object? body,
+    Map<String, String>? headers,
+    Map<String, Object>? context,
+  }) {
+    return Response._(501, body: body, headers: headers, context: context);
+  }
+}
+
 class ResponseJson extends shelf.Response {
   ResponseJson._(
     super.statusCode, {
@@ -29,6 +147,7 @@ class ResponseJson extends shelf.Response {
       headers: {
         'Content-Type': 'application/json',
         'Content-Length': normalizedContentLength,
+        'x-powered-by': 'Shelfy',
         ...?headers,
       },
       context: context,

@@ -27,7 +27,7 @@ void main() async {
   );
 
   // /int/<i>/double/<d>/uuid/<u>/custom/<c>
-  app.get(path, (_, String i, String d, String u, String c) {
+  app.get(path, (Request request, String i, String d, String u, String c) {
     return ResponseJson.ok(
       body: {'int': i, 'double': d, 'uuid': u, 'custom': c},
     );

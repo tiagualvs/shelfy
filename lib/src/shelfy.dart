@@ -37,12 +37,15 @@ class Shelfy extends Group {
     );
     _server = await shelf_io.serve(
       pipeline.addHandler((request) async {
+        final updatedRequest = request.change(
+          context: {'shelfy/prefix': prefix},
+        );
         try {
           if (prefix != null) {
             final router = shelf_router.Router()..mount(prefix!, _router.call);
-            return await router.call(request);
+            return await router.call(updatedRequest);
           }
-          return await _router.call(request);
+          return await _router.call(updatedRequest);
         } on Exception catch (e) {
           for (final exception in _exceptionHandlers) {
             if (exception.isException(e)) {
