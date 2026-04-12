@@ -1,9 +1,9 @@
 part of 'shelfy.dart';
 
-abstract interface class Injectable {
+abstract class Injectable {
   Set<Instance> _instances = {};
 
-  T findInstance<T>() {
+  T findInstance<T extends Object>() {
     try {
       return _instances.firstWhere((i) => i.instance is T).instance as T;
     } catch (e) {
@@ -11,20 +11,22 @@ abstract interface class Injectable {
     }
   }
 
-  void setInstance<T>(T instance, {String? tag}) {
-    _instances.add(Instance(instance, tag: tag));
+  void setInstance<T extends Object>(T instance, {String? tag}) {
+    _instances.add(Instance<T>(instance, tag: tag));
   }
 
-  void _update(Injectable injectable) {
+  Injectable _update(Injectable injectable) {
     _instances = injectable._instances;
+    return this;
   }
 
-  void _merge(Injectable injectable) {
+  Injectable _merge(Injectable injectable) {
     _instances.addAll(injectable._instances);
+    return this;
   }
 }
 
-class Instance<T> {
+class Instance<T extends Object> {
   final T instance;
   final String? tag;
 
