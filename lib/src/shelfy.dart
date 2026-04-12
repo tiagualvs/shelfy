@@ -2,11 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
 
-import 'package:http/http.dart' as http;
 import 'package:mime/mime.dart' as mime;
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf/shelf_io.dart' as shelf_io;
-import 'package:shelf_proxy/shelf_proxy.dart' as shelf_proxy;
 import 'package:shelf_router/shelf_router.dart' as shelf_router;
 import 'package:shelf_static/shelf_static.dart' as shelf_static;
 import 'package:shelf_web_socket/shelf_web_socket.dart' as shelf_websocket;
@@ -16,6 +14,10 @@ import 'package:web_socket_channel/web_socket_channel.dart' as ws;
 part 'controller.dart';
 part 'exception_handler.dart';
 part 'group.dart';
+part 'injectable.dart';
+part 'path.dart';
+part 'request_extension.dart';
+part 'response.dart';
 part 'websocket.dart';
 
 class Shelfy extends Group {
@@ -25,8 +27,14 @@ class Shelfy extends Group {
 
   Shelfy({this.prefix});
 
-  Future<io.HttpServer> start({String address = '0.0.0.0', int port = 8080}) async {
-    shelf.Pipeline pipeline = _middlewares.fold(shelf.Pipeline(), (p, n) => p.addMiddleware(n));
+  Future<io.HttpServer> start({
+    String address = '0.0.0.0',
+    int port = 8080,
+  }) async {
+    shelf.Pipeline pipeline = _middlewares.fold(
+      shelf.Pipeline(),
+      (p, n) => p.addMiddleware(n),
+    );
     _server = await shelf_io.serve(
       pipeline.addHandler((request) async {
         try {
@@ -57,11 +65,8 @@ class Shelfy extends Group {
   }
 
   @override
-  void use(Object object) {
-    if (object is ExceptionHandler) {
-      _exceptionHandlers.add(object);
-    } else {
-      super.use(object);
-    }
+  void use<T extends Object>(T object) {
+    if (object is ExceptionHandler) _exceptionHandlers.add(object);
+    return super.use<T>(object);
   }
 }

@@ -1,6 +1,6 @@
 part of 'shelfy.dart';
 
-abstract class Group {
+abstract class Group extends Injectable {
   final shelf_router.Router _router = shelf_router.Router(
     notFoundHandler: (request) {
       return shelf.Response(
@@ -10,61 +10,73 @@ abstract class Group {
       );
     },
   );
+
   final Set<shelf.Middleware> _middlewares = {};
 
   /// Add route to router
-  void add(String verb, String path, Function handler) {
-    return _router.add(verb, path, handler);
+  void add(String verb, Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.add(verb, normalizedPath, handler);
   }
 
   /// Add all route to router
-  void all(String path, Function handler) {
-    return _router.all(path, handler);
+  void all(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.all(normalizedPath, handler);
   }
 
   /// Add get route to router
-  void get(String path, Function handler) {
-    return _router.get(path, handler);
+  void get(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.get(normalizedPath, handler);
   }
 
   /// Add post route to router
-  void post(String path, Function handler) {
-    return _router.post(path, handler);
+  void post(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.post(normalizedPath, handler);
   }
 
   /// Add put route to router
-  void put(String path, Function handler) {
-    return _router.put(path, handler);
+  void put(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.put(normalizedPath, handler);
   }
 
   /// Add delete route to router
-  void delete(String path, Function handler) {
-    return _router.delete(path, handler);
+  void delete(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.delete(normalizedPath, handler);
   }
 
   /// Add patch route to router
-  void patch(String path, Function handler) {
-    return _router.patch(path, handler);
+  void patch(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.patch(normalizedPath, handler);
   }
 
   /// Add head route to router
-  void head(String path, Function handler) {
-    return _router.head(path, handler);
+  void head(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.head(normalizedPath, handler);
   }
 
   /// Add options route to router
-  void options(String path, Function handler) {
-    return _router.options(path, handler);
+  void options(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.options(normalizedPath, handler);
   }
 
   /// Add connect route to router
-  void connect(String path, Function handler) {
-    return _router.connect(path, handler);
+  void connect(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.connect(normalizedPath, handler);
   }
 
   /// Add trace route to router
-  void trace(String path, Function handler) {
-    return _router.trace(path, handler);
+  void trace(Object path, Function handler) {
+    final normalizedPath = path is Path ? path.toString() : path.toString();
+    return _router.trace(normalizedPath, handler);
   }
 
   /// Add static files
@@ -102,29 +114,15 @@ abstract class Group {
     );
   }
 
-  /// Add proxy
-  void proxy(
-    String path,
-    String url, {
-    http.Client? client,
-    String? proxyName,
-  }) {
-    return _router.mount(
-      path,
-      shelf_proxy.proxyHandler(
-        url,
-        client: client,
-        proxyName: proxyName,
-      ),
-    );
-  }
-
   /// Add `Controller`, `WebSocket`, `ExceptionHandler` or `Middleware`
-  void use(Object object) {
+  void use<T extends Object>(T object) {
     if (object is Controller) {
       if (object._middlewares.isNotEmpty) {
         shelf.Pipeline pipeline = shelf.Pipeline();
-        pipeline = object._middlewares.fold(pipeline, (p, n) => p.addMiddleware(n));
+        pipeline = object._middlewares.fold(
+          pipeline,
+          (p, n) => p.addMiddleware(n),
+        );
         _router.mount(object.path, pipeline.addHandler(object._router.call));
       } else {
         _router.mount(object.path, object._router.call);
@@ -133,6 +131,11 @@ abstract class Group {
       _router.mount(object.path, object());
     } else if (object is shelf.Middleware) {
       _middlewares.add(object);
+    }
+
+    if (object is Injectable) {
+      setInstance<T>(object);
+      object._update(_merge(object));
     }
   }
 }

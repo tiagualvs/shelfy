@@ -1,6 +1,6 @@
 part of 'shelfy.dart';
 
-abstract class WebSocket {
+abstract class WebSocket extends Injectable {
   final String path;
   final Set<WebSocketClient> _clients = {};
 
