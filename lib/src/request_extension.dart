@@ -32,7 +32,7 @@ extension RequestExtension on shelf.Request {
   }
 
   /// Read body as map
-  Future<Map<String, Object?>> readyAsMap([Encoding? encoding]) async {
+  Future<Map<String, Object?>> readAsMap([Encoding? encoding]) async {
     final source = await readAsString(encoding);
     final decoded = json.decode(source);
     if (decoded is! Map<String, Object?>) return {};
